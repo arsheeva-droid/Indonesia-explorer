@@ -1,1 +1,1576 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>印尼探索者：群島冒險 | Indonesia Explorer</title>
+  <style>
+    :root {
+      --ocean-deep: #0b3c5d;
+      --ocean-mid: #1d6fa5;
+      --ocean-light: #3caea3;
+      --forest: #2e7d32;
+      --forest-light: #4caf50;
+      --sand: #f4e4c1;
+      --sand-dark: #e6cfa0;
+      --gold: #f5b700;
+      --gold-dark: #d49b00;
+      --danger: #e53935;
+      --text-dark: #1b262c;
+      --card-bg: rgba(255, 252, 245, 0.96);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(160deg, var(--ocean-deep) 0%, var(--ocean-mid) 55%, var(--ocean-light) 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      overflow-x: hidden;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 1000px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 4px solid var(--gold);
+      overflow: hidden;
+      position: relative;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: linear-gradient(90deg, var(--ocean-deep), #145374);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pills {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .pill span {
+      color: var(--gold);
+    }
+
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Screens */
+    .screen {
+      flex: 1;
+      padding: 24px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 26px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #ff9800);
+      color: #1b262c;
+      box-shadow: 0 6px 16px rgba(245, 183, 0, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(245, 183, 0, 0.55);
+    }
+
+    .btn-secondary {
+      background: var(--forest);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(46, 125, 50, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: #256428;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--ocean-deep);
+      border: 2px solid var(--ocean-deep);
+    }
+
+    .btn-outline:hover {
+      background: var(--sand);
+    }
+
+    /* Menu Screen */
+    .menu-hero {
+      text-align: center;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .menu-hero h1 {
+      font-size: 2.3rem;
+      color: var(--ocean-deep);
+      margin-bottom: 6px;
+      text-shadow: 2px 2px 0 var(--sand-dark);
+    }
+
+    .menu-subtitle {
+      font-size: 1.05rem;
+      color: var(--forest);
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .menu-map-preview {
+      background: linear-gradient(180deg, #1b6ca8, #0f4c75);
+      border-radius: 18px;
+      padding: 12px;
+      border: 3px solid var(--sand-dark);
+      margin-bottom: 18px;
+    }
+
+    .name-input-box {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .name-input-box input {
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--ocean-mid);
+      font-size: 1rem;
+      width: 240px;
+      outline: none;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .menu-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* World Map Screen */
+    .map-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .map-header {
+      text-align: center;
+    }
+
+    .map-header h2 {
+      color: var(--ocean-deep);
+      font-size: 1.6rem;
+    }
+
+    .map-canvas {
+      width: 100%;
+      background: radial-gradient(circle at center, #1e81b0 0%, #0b3c5d 100%);
+      border-radius: 18px;
+      border: 3px solid var(--gold);
+      padding: 10px;
+      position: relative;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hub-island {
+      fill: #3d9970;
+      stroke: #e6cfa0;
+      stroke-width: 2;
+      transition: 0.25s;
+      cursor: pointer;
+    }
+
+    .hub-island.locked {
+      fill: #546e7a;
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .hub-island:not(.locked):hover {
+      fill: #52b788;
+      filter: drop-shadow(0 0 10px rgba(245, 183, 0, 0.85));
+    }
+
+    .marker-group {
+      cursor: pointer;
+    }
+
+    .marker-group.locked {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .level-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .level-card {
+      background: var(--sand);
+      border: 2px solid var(--sand-dark);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .level-card:hover:not(.locked) {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .level-card.locked {
+      background: #e0e0e0;
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .level-card h4 {
+      font-size: 1rem;
+      color: var(--ocean-deep);
+      margin-bottom: 4px;
+    }
+
+    .level-card .stars {
+      font-size: 1.1rem;
+      color: var(--gold-dark);
+    }
+
+    /* Gameplay Screen */
+    .play-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .play-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--sand);
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--sand-dark);
+    }
+
+    .mode-badge {
+      background: var(--ocean-deep);
+      color: var(--gold);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .timer-wrap {
+      width: 100%;
+      height: 8px;
+      background: #d8c8a8;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--forest-light), var(--gold), var(--danger));
+      transition: width 0.2s linear;
+    }
+
+    .challenge-box {
+      background: #fff;
+      border-radius: 18px;
+      border: 2px solid var(--sand-dark);
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .challenge-prompt {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ocean-deep);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    /* MCQ Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .opt-btn {
+      background: var(--sand);
+      border: 2px solid var(--sand-dark);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: 0.18s;
+      text-align: left;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: #ffefc7;
+      border-color: var(--gold);
+    }
+
+    .opt-btn.correct {
+      background: #c8e6c9;
+      border-color: var(--forest);
+      color: #1b5e20;
+    }
+
+    .opt-btn.wrong {
+      background: #ffcdd2;
+      border-color: var(--danger);
+      color: #b71c1c;
+    }
+
+    /* Puzzle Match */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--ocean-mid);
+      background: #f0f8ff;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s;
+      text-align: center;
+    }
+
+    .match-item.selected {
+      background: var(--gold);
+      border-color: var(--gold-dark);
+      color: #1b262c;
+    }
+
+    .match-item.matched {
+      background: #c8e6c9;
+      border-color: var(--forest);
+      color: #1b5e20;
+      cursor: default;
+    }
+
+    /* Find Location Island Map */
+    .pin-map-box {
+      background: linear-gradient(180deg, #1b6ca8, #0d3b66);
+      border-radius: 16px;
+      padding: 10px;
+      border: 3px solid var(--ocean-light);
+    }
+
+    .pin-target {
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .pin-target:hover circle {
+      fill: #ffeb3b;
+      r: 20;
+    }
+
+    /* Feedback Banner */
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: #e8f5e9;
+      border: 2px solid var(--forest);
+      color: #1b5e20;
+    }
+
+    .feedback.err {
+      background: #ffebee;
+      border: 2px solid var(--danger);
+      color: #b71c1c;
+    }
+
+    .play-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 60, 93, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      max-width: 520px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.28s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card h3 {
+      font-size: 1.65rem;
+      color: var(--ocean-deep);
+      margin-bottom: 10px;
+    }
+
+    .modal-card p {
+      color: #37474f;
+      line-height: 1.65;
+      margin-bottom: 16px;
+      font-size: 0.98rem;
+    }
+
+    .big-stars {
+      font-size: 2.6rem;
+      margin: 10px 0;
+      letter-spacing: 6px;
+    }
+
+    .treasure-box {
+      font-size: 4rem;
+      margin: 8px 0;
+      animation: bounce 1.2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @media (max-width: 640px) {
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+      .menu-hero h1 {
+        font-size: 1.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">🧭 印尼探索者：群島冒險</div>
+    <div class="hud-pills">
+      <div class="pill">探險家：<span id="hudName">冒險者</span></div>
+      <div class="pill">XP：<span id="hudXP">0</span></div>
+      <div class="pill">⭐ <span id="hudStars">0</span>/15</div>
+      <button class="btn-icon" id="musicToggle">🔊 音樂開</button>
+      <button class="btn-icon" id="sfxToggle">🔔 音效開</button>
+      <button class="btn-icon" id="pauseBtn" style="display:none;">⏸ 暫停</button>
+    </div>
+  </div>
+
+  <!-- 1. Main Menu -->
+  <section class="screen active" id="menuScreen">
+    <div class="menu-hero">
+      <h1>印尼探索者：群島冒險</h1>
+      <div class="menu-subtitle">Indonesia Explorer: The Archipelago Quest</div>
+
+      <div class="menu-map-preview">
+        <svg viewBox="0 0 920 260" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 35,45 L 150,115 L 225,195 L 195,215 L 110,140 L 20,70 Z" fill="#3d9970" stroke="#f4e4c1" stroke-width="2"/>
+          <path d="M 235,215 L 365,215 L 420,228 L 410,248 L 230,235 Z" fill="#4caf50" stroke="#f4e4c1" stroke-width="2"/>
+          <path d="M 300,55 L 425,40 L 455,115 L 385,155 L 285,130 Z" fill="#2e7d32" stroke="#f4e4c1" stroke-width="2"/>
+          <path d="M 510,75 L 575,65 L 560,115 L 580,165 L 540,185 L 520,130 L 495,165 L 475,140 Z" fill="#3d9970" stroke="#f4e4c1" stroke-width="2"/>
+          <path d="M 690,85 L 820,75 L 895,120 L 895,180 L 790,175 L 680,120 Z" fill="#4caf50" stroke="#f4e4c1" stroke-width="2"/>
+          <text x="120" y="140" fill="#fff" font-size="18" font-weight="bold">蘇門答臘</text>
+          <text x="305" y="210" fill="#fff" font-size="18" font-weight="bold">爪哇</text>
+          <text x="340" y="105" fill="#fff" font-size="18" font-weight="bold">加里曼丹</text>
+          <text x="515" y="55" fill="#fff" font-size="18" font-weight="bold">蘇拉威西</text>
+          <text x="765" y="140" fill="#fff" font-size="18" font-weight="bold">巴布亞</text>
+        </svg>
+      </div>
+
+      <div class="name-input-box">
+        <input type="text" id="playerNameInput" placeholder="請輸入你的探險家名字" maxlength="14" />
+      </div>
+
+      <div class="menu-actions">
+        <button class="btn btn-primary" id="startAdventureBtn">🚀 開始冒險</button>
+        <button class="btn btn-secondary" id="howToPlayBtn">📖 遊戲說明</button>
+        <button class="btn btn-outline" id="aboutBtn">ℹ️ 關於遊戲</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Indonesia Hub Map -->
+  <section class="screen" id="mapScreen">
+    <div class="map-stage">
+      <div class="map-header">
+        <h2>🗺️ 選擇你要探索的印尼島嶼</h2>
+        <p style="color:#455a64; font-size:0.95rem;">完成當前關卡即可解鎖下一個島嶼！目標是收集全部 15 顆星星與 5 大寶藏。</p>
+      </div>
+
+      <div class="map-canvas">
+        <svg viewBox="0 0 920 340" xmlns="http://www.w3.org/2000/svg">
+          <!-- Sumatra -->
+          <path id="hub-sumatra" class="hub-island" d="M 45,55 L 110,95 L 185,175 L 245,250 L 210,275 L 145,215 L 80,140 L 25,85 Z"/>
+          <!-- Java -->
+          <path id="hub-java" class="hub-island" d="M 255,275 L 345,272 L 425,282 L 420,306 L 330,302 L 250,295 Z"/>
+          <!-- Kalimantan -->
+          <path id="hub-kalimantan" class="hub-island" d="M 310,65 L 395,40 L 455,80 L 465,155 L 405,205 L 325,195 L 285,140 Z"/>
+          <!-- Sulawesi -->
+          <path id="hub-sulawesi" class="hub-island" d="M 520,100 L 585,88 L 590,115 L 548,128 L 545,165 L 588,155 L 585,180 L 545,205 L 555,245 L 528,245 L 518,188 L 495,230 L 478,218 L 502,165 L 498,120 Z"/>
+          <!-- Papua -->
+          <path id="hub-papua" class="hub-island" d="M 695,120 L 765,105 L 845,130 L 895,145 L 895,220 L 815,210 L 745,175 L 685,150 Z"/>
+
+          <!-- Markers generated by JS -->
+          <g id="hubMarkers"></g>
+        </svg>
+      </div>
+
+      <div class="level-cards" id="levelCards"></div>
+
+      <div style="text-align:center;">
+        <button class="btn btn-outline" id="backToMenuBtn">⬅ 返回主選單</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Gameplay Screen -->
+  <section class="screen" id="playScreen">
+    <div class="play-container">
+      <div class="play-meta">
+        <div>
+          <span class="mode-badge" id="modeBadge">尋找地點</span>
+          <strong style="margin-left:8px; color:var(--ocean-deep);" id="levelTitleText">第一關：蘇門答臘</strong>
+        </div>
+        <div style="font-weight:700; color:var(--forest);" id="stepCounter">任務 1 / 5</div>
+        <div style="font-weight:700; color:var(--danger);" id="timerDisplay">⏱️ --</div>
+      </div>
+      <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+
+      <div class="challenge-box">
+        <div class="challenge-prompt" id="challengePrompt">載入任務中...</div>
+        <div id="challengeContent"></div>
+        <div class="feedback" id="feedbackBox"></div>
+
+        <div class="play-footer">
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline" id="hintBtn">💡 提示</button>
+            <button class="btn btn-outline" id="quitLevelBtn">🗺️ 返回地圖</button>
+          </div>
+          <button class="btn btn-primary" id="nextChallengeBtn" style="display:none;">下一個任務 ➡️</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Final Completion Screen -->
+  <section class="screen" id="finalScreen">
+    <div style="text-align:center; max-width:560px;">
+      <div class="treasure-box">🏆👑</div>
+      <h2 style="font-size:2rem; color:var(--ocean-deep); margin-bottom:10px;">恭喜你成為印尼群島探索大師！</h2>
+      <p style="font-size:1.05rem; color:#37474f; line-height:1.7; margin-bottom:18px;" id="finalSummaryText"></p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="finalMapBtn">🗺️ 回到群島地圖</button>
+        <button class="btn btn-outline" id="resetProgressBtn">🔄 重置所有進度</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Info / Pause / Level Complete Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-card">
+    <h3 id="modalTitle">標題</h3>
+    <div id="modalBody"></div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;" id="modalButtons"></div>
+  </div>
+</div>
+
+<script>
+  // ==================== AUDIO ENGINE (Web Audio API) ====================
+  let audioCtx = null;
+  let musicOn = true;
+  let sfxOn = true;
+  let bgmTimer = null;
+  const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+
+  function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playTone(freq, dur = 0.25, type = "triangle", vol = 0.08, isMusic = false) {
+    if (!audioCtx) return;
+    if (isMusic && !musicOn) return;
+    if (!isMusic && !sfxOn) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
+
+  function startBGM() {
+    stopBGM();
+    let step = 0;
+    const melody = [0, 2, 3, 4, 3, 2, 1, 2, 0, 3, 4, 5, 4, 3, 2, 1];
+    bgmTimer = setInterval(() => {
+      if (musicOn && audioCtx) {
+        const n = scale[melody[step % melody.length]];
+        playTone(n, 0.45, "triangle", 0.03, true);
+        if (step % 4 === 0) playTone(n / 2, 0.85, "sine", 0.025, true);
+        step++;
+      }
+    }, 460);
+  }
+
+  function stopBGM() { if (bgmTimer) clearInterval(bgmTimer); }
+  function sfxClick() { playTone(600, 0.07, "sine", 0.08, false); }
+  function sfxCorrect() {
+    playTone(523.25, 0.14, "triangle", 0.12, false);
+    setTimeout(() => playTone(659.25, 0.14, "triangle", 0.12, false), 90);
+    setTimeout(() => playTone(783.99, 0.25, "triangle", 0.12, false), 180);
+  }
+  function sfxWrong() {
+    playTone(190, 0.22, "sawtooth", 0.1, false);
+    setTimeout(() => playTone(145, 0.3, "sawtooth", 0.09, false), 140);
+  }
+  function sfxWin() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      setTimeout(() => playTone(f, 0.28, "triangle", 0.12, false), i * 110);
+    });
+  }
+
+  // ==================== GAME DATA (繁體中文) ====================
+  const levels = [
+    {
+      id: "sumatra",
+      index: 0,
+      name: "第一關：蘇門答臘",
+      shortName: "蘇門答臘",
+      marker: { x: 135, y: 170 },
+      treasure: "多巴湖火山水晶",
+      mapSVG: {
+        shape: "M 130,35 L 250,95 L 395,180 L 520,270 L 470,300 L 340,220 L 200,140 L 100,75 Z",
+        pins: [
+          { id: "toba", label: "北區", x: 225, y: 120 },
+          { id: "barisan", label: "西岸山脈", x: 300, y: 200 },
+          { id: "palembang", label: "東南平原", x: 435, y: 255 }
+        ]
+      },
+      challenges: [
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請在地圖上點擊世界最大火山口湖「多巴湖 (Lake Toba)」的位置！",
+          answer: "toba",
+          hint: "多巴湖位於蘇門答臘島的北半部，靠近棉蘭 (Medan)。",
+          fact: "多巴湖是約 7 萬多年前超級火山爆發後形成的巨型火山口湖，湖中央還有薩莫西島！"
+        },
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請點擊貫穿蘇門答臘島西部沿岸的「武吉巴里桑山脈 (Bukit Barisan)」！",
+          answer: "barisan",
+          hint: "它沿著蘇門答臘的西側海岸延伸，形成島上的天然脊梁。",
+          fact: "武吉巴里桑山脈長達 1,700 公里，是印尼重要的火山帶與分水嶺。"
+        },
+        {
+          type: "match",
+          mode: "地理配對",
+          prompt: "將蘇門答臘的地理特色與正確敘述配對：",
+          pairs: [
+            { left: "多巴湖", right: "世界最大的火山口湖" },
+            { left: "武吉巴里桑山脈", right: "貫穿島嶼西側的火山山脈" },
+            { left: "麻六甲海峽", right: "位於蘇門答臘東北側的國際航道" }
+          ],
+          hint: "想想蘇門答臘與馬來半島之間的海峽名稱。"
+        },
+        {
+          type: "mcq",
+          mode: "知識挑戰",
+          time: 20,
+          prompt: "蘇門答臘島位於哪兩條重要地理線附近，使其終年高溫多雨？",
+          options: ["赤道", "北回歸線", "南回歸線", "北極圈"],
+          answer: 0,
+          hint: "它正好橫跨地球 0 度緯線。",
+          fact: "蘇門答臘橫跨赤道，屬於典型的熱帶雨林氣候。"
+        },
+        {
+          type: "boss",
+          mode: "尋寶任務（最終關卡）",
+          time: 20,
+          prompt: "【寶藏密碼】蘇門答臘是哪種世界著名野生大型動物的最後棲息地之一？",
+          options: ["蘇門答臘虎", "北極熊", "袋鼠", "企鵝"],
+          answer: 0,
+          hint: "牠是體型最小但非常珍貴的老虎亞種。",
+          fact: "恭喜奪得寶藏「多巴湖火山水晶」！蘇門答臘擁有蘇門答臘虎與紅毛猩猩等珍稀物種。"
+        }
+      ]
+    },
+    {
+      id: "java",
+      index: 1,
+      name: "第二關：爪哇島",
+      shortName: "爪哇",
+      marker: { x: 340, y: 288 },
+      treasure: "婆羅摩火山聖徽",
+      mapSVG: {
+        shape: "M 95,180 L 240,165 L 400,175 L 555,195 L 545,245 L 380,230 L 210,225 L 90,215 Z",
+        pins: [
+          { id: "jakarta", label: "西部沿海", x: 165, y: 190 },
+          { id: "merapi", label: "中部高地", x: 335, y: 195 },
+          { id: "surabaya", label: "東部港口", x: 470, y: 205 }
+        ]
+      },
+      challenges: [
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請在爪哇地圖上點擊印尼首都「雅加達 (Jakarta)」的位置！",
+          answer: "jakarta",
+          hint: "雅加達位於爪哇島的西北沿海低地平原。",
+          fact: "雅加達是印尼最大城市與政治經濟中心，位於爪哇島西北部。"
+        },
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請點擊印尼最活躍的火山之一「默拉皮火山 (Mount Merapi)」所在的中部高地！",
+          answer: "merapi",
+          hint: "它位於爪哇島中部，靠近文化古都日惹 (Yogyakarta)。",
+          fact: "默拉皮火山土壤極為肥沃，雖然有噴發風險，周圍仍聚集了大量農耕人口。"
+        },
+        {
+          type: "match",
+          mode: "地理配對",
+          prompt: "將爪哇島的地形或城市與特徵配對：",
+          pairs: [
+            { left: "雅加達", right: "西北沿海低地首都" },
+            { left: "默拉皮火山", right: "印尼最活躍的活火山之一" },
+            { left: "泗水 (Surabaya)", right: "東爪哇重要港口大城" }
+          ],
+          hint: "泗水位於爪哇島的東邊。"
+        },
+        {
+          type: "mcq",
+          mode: "知識挑戰",
+          time: 20,
+          prompt: "爪哇島雖然面積不大，卻居住了印尼超過一半人口的主要原因是什麼？",
+          options: ["火山灰使土壤極為肥沃", "終年下雪氣候涼爽", "擁有最多沙漠資源", "距離北極最近"],
+          answer: 0,
+          hint: "與火山噴發後形成的地形與農業條件有關。",
+          fact: "爪哇的火山灰土壤非常適合種植稻米，加上歷史發展悠久，成為人口最密集的島嶼。"
+        },
+        {
+          type: "boss",
+          mode: "尋寶任務（最終關卡）",
+          time: 20,
+          prompt: "【寶藏密碼】位於爪哇島中部、世界最大的佛塔古蹟名稱是？",
+          options: ["婆羅浮屠 (Borobudur)", "吳哥窟", "泰姬瑪哈陵", "金字塔"],
+          answer: 0,
+          hint: "建於西元 9 世紀左右，位於日惹附近。",
+          fact: "恭喜獲得寶藏「婆羅摩火山聖徽」！婆羅浮屠是聯合國世界文化遺產。"
+        }
+      ]
+    },
+    {
+      id: "kalimantan",
+      index: 2,
+      name: "第三關：加里曼丹",
+      shortName: "加里曼丹",
+      marker: { x: 375, y: 125 },
+      treasure: "雨林翡翠羅盤",
+      mapSVG: {
+        shape: "M 180,65 L 330,35 L 445,85 L 465,195 L 395,270 L 250,255 L 160,180 Z",
+        pins: [
+          { id: "kapuas", label: "西部長河", x: 230, y: 175 },
+          { id: "rainforest", label: "中央雨林", x: 330, y: 140 },
+          { id: "nusantara", label: "東部海岸", x: 420, y: 185 }
+        ]
+      },
+      challenges: [
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請點擊印尼最長河流「卡普阿斯河 (Kapuas River)」所在的西部區域！",
+          answer: "kapuas",
+          hint: "這條河流位於西加里曼丹省，全長約 1,143 公里。",
+          fact: "卡普阿斯河是印尼最長的河流，也是當地居民重要的水上交通幹線。"
+        },
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請點擊印尼規劃中的新首都「努山塔拉 (Nusantara)」所在的東加里曼丹區域！",
+          answer: "nusantara",
+          hint: "位於加里曼丹島的東岸。",
+          fact: "為了緩解雅加達地層下陷與擁擠問題，印尼將新首都規劃在東加里曼丹。"
+        },
+        {
+          type: "match",
+          mode: "地理配對",
+          prompt: "配對加里曼丹的重要地理資訊：",
+          pairs: [
+            { left: "卡普阿斯河", right: "印尼最長的河流" },
+            { left: "婆羅洲", right: "加里曼丹所在的世界第三大島" },
+            { left: "熱帶雨林", right: "紅毛猩猩與長鼻猴的家園" }
+          ],
+          hint: "加里曼丹是婆羅洲的印尼部分。"
+        },
+        {
+          type: "mcq",
+          mode: "知識挑戰",
+          time: 20,
+          prompt: "相較於爪哇島，加里曼丹島在板塊活動上有什麼顯著特色？",
+          options: ["幾乎沒有活火山，地殼較穩定", "每天都有大型火山噴發", "全島被冰川覆蓋", "位於地中海沿岸"],
+          answer: 0,
+          hint: "加里曼丹距離環太平洋火環帶較遠。",
+          fact: "加里曼丹不像蘇門答臘或爪哇那樣多火山，因此地震與火山災害相對少得多。"
+        },
+        {
+          type: "boss",
+          mode: "尋寶任務（最終關卡）",
+          time: 20,
+          prompt: "【寶藏密碼】加里曼丹是世界哪一座大島的印尼領土部分？",
+          options: ["婆羅洲 (Borneo)", "格陵蘭島", "馬達加斯加", "紐西蘭南島"],
+          answer: 0,
+          hint: "該島由印尼、馬來西亞與汶萊三國共同擁有。",
+          fact: "恭喜獲得寶藏「雨林翡翠羅盤」！婆羅洲是世界第三大島。"
+        }
+      ]
+    },
+    {
+      id: "sulawesi",
+      index: 3,
+      name: "第四關：蘇拉威西",
+      shortName: "蘇拉威西",
+      marker: { x: 540, y: 155 },
+      treasure: "珊瑚海珍珠",
+      mapSVG: {
+        shape: "M 260,70 L 400,50 L 410,95 L 320,120 L 315,175 L 405,160 L 400,200 L 315,235 L 330,290 L 285,290 L 270,210 L 235,270 L 200,255 L 245,175 L 235,105 Z",
+        pins: [
+          { id: "bunaken", label: "北端半島", x: 380, y: 75 },
+          { id: "tomini", label: "中部海灣", x: 350, y: 135 },
+          { id: "makassar", label: "南端港口", x: 230, y: 245 }
+        ]
+      },
+      challenges: [
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請點擊以世界級珊瑚礁潛水聞名的「布納肯 (Bunaken)」所在的北端半島！",
+          answer: "bunaken",
+          hint: "位於蘇拉威西島最北端，靠近美娜多 (Manado)。",
+          fact: "布納肯國家海洋公園擁有極為豐富的海洋生物多樣性。"
+        },
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請點擊南蘇拉威西重要商業與歷史港口「望加錫 (Makassar)」！",
+          answer: "makassar",
+          hint: "位於蘇拉威西島西南端的半島。",
+          fact: "望加錫是印尼東部的重要門戶，傳統木帆船皮尼西船 (Pinisi) 也源自此區。"
+        },
+        {
+          type: "match",
+          mode: "地理配對",
+          prompt: "配對蘇拉威西的海岸與地形特色：",
+          pairs: [
+            { left: "獨特外型", right: "由四個半島組成的 K 字形" },
+            { left: "托米尼灣", right: "位於北半島與中半島之間的大海灣" },
+            { left: "華萊士線", right: "區分亞洲與澳洲物種的生態界線" }
+          ],
+          hint: "托米尼灣就是海灣的位置。"
+        },
+        {
+          type: "mcq",
+          mode: "知識挑戰",
+          time: 20,
+          prompt: "蘇拉威西島因為由四個狹長半島組成，使其擁有什麼地理優勢？",
+          options: ["海岸線非常漫長且多海灣", "全島完全沒有海洋", "全島只有一條直線道路", "位於南極大陸旁邊"],
+          answer: 0,
+          hint: "半島多代表與海洋接觸的長度大幅增加。",
+          fact: "蘇拉威西擁有極為曲折的海岸線與眾多天然港灣，海洋生態與漁業資源豐富。"
+        },
+        {
+          type: "boss",
+          mode: "尋寶任務（最終關卡）",
+          time: 20,
+          prompt: "【寶藏密碼】在地圖上觀察，蘇拉威西島的形狀最像哪一個英文字母？",
+          options: ["K 字形", "O 字形", "I 字形", "T 字形"],
+          answer: 0,
+          hint: "像一隻有四隻腳的蘭花或字母 K。",
+          fact: "恭喜獲得寶藏「珊瑚海珍珠」！蘇拉威西是世界少見的 K 字形半島島嶼。"
+        }
+      ]
+    },
+    {
+      id: "papua",
+      index: 4,
+      name: "第五關：巴布亞",
+      shortName: "巴布亞",
+      marker: { x: 790, y: 165 },
+      treasure: "天堂鳥黃金之冠",
+      mapSVG: {
+        shape: "M 130,105 L 250,80 L 400,120 L 520,135 L 520,255 L 380,245 L 245,190 L 115,155 Z",
+        pins: [
+          { id: "raja", label: "西北群島", x: 145, y: 120 },
+          { id: "jayawijaya", label: "中央高地山脈", x: 345, y: 165 },
+          { id: "merauke", label: "東南平原", x: 475, y: 225 }
+        ]
+      },
+      challenges: [
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請點擊被譽為「地球最後天堂」的潛水聖地「四王群島 (Raja Ampat)」！",
+          answer: "raja",
+          hint: "位於巴布亞最西北端（鳥頭半島西側）。",
+          fact: "四王群島擁有全球最高的珊瑚礁生物多樣性。"
+        },
+        {
+          type: "find",
+          mode: "尋找地點",
+          prompt: "請點擊擁有印尼最高峰查亞峰 (Puncak Jaya) 的「查亞維查亞山脈」！",
+          answer: "jayawijaya",
+          hint: "它橫貫巴布亞島的中部高地。",
+          fact: "查亞峰海拔 4,884 公尺，是印尼最高峰，也是赤道附近罕見擁有冰川的山峰。"
+        },
+        {
+          type: "match",
+          mode: "地理配對",
+          prompt: "配對巴布亞的地理奇景：",
+          pairs: [
+            { left: "查亞峰", right: "印尼最高峰（4,884 公尺）" },
+            { left: "四王群島", right: "世界頂級珊瑚礁海洋生態區" },
+            { left: "天堂鳥", right: "巴布亞最具代表性的華麗鳥類" }
+          ],
+          hint: "查亞峰是最高峰喔！"
+        },
+        {
+          type: "mcq",
+          mode: "知識挑戰",
+          time: 20,
+          prompt: "為什麼位於赤道附近的查亞維查亞山脈山頂會有積雪與冰川？",
+          options: ["因為海拔高度非常高，氣溫隨高度遞減", "因為它位於南極", "因為附近有冷氣廠", "因為海洋結冰"],
+          answer: 0,
+          hint: "地理學中，海拔每升高 1,000 公尺，氣溫約下降 6°C。",
+          fact: "這是最經典的「垂直氣候帶」現象，即使在熱帶，高海拔地區仍終年寒冷。"
+        },
+        {
+          type: "boss",
+          mode: "尋寶任務（最終關卡）",
+          time: 20,
+          prompt: "【最終寶藏密碼】巴布亞島位於印尼版圖的哪一個方位？",
+          options: ["最東邊", "最西邊", "最北邊", "正中央"],
+          answer: 0,
+          hint: "印尼口號「從沙邦到馬老奇」，馬老奇 (Merauke) 就在巴布亞。",
+          fact: "恭喜奪得最終寶藏「天堂鳥黃金之冠」！你已完成印尼五大島嶼的探索！"
+        }
+      ]
+    }
+  ];
+
+  // ==================== STATE & STORAGE ====================
+  const SAVE_KEY = "indonesia_explorer_zh_tw_v1";
+  let state = {
+    playerName: "冒險者",
+    xp: 0,
+    unlockedCount: 1,
+    stars: [0, 0, 0, 0, 0]
+  };
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (saved) state = { ...state, ...saved };
+    } catch (e) {}
+    document.getElementById("playerNameInput").value = state.playerName === "冒險者" ? "" : state.playerName;
+    updateHUD();
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    updateHUD();
+  }
+
+  function updateHUD() {
+    document.getElementById("hudName").textContent = state.playerName || "冒險者";
+    document.getElementById("hudXP").textContent = state.xp;
+    const totalStars = state.stars.reduce((a, b) => a + b, 0);
+    document.getElementById("hudStars").textContent = totalStars;
+  }
+
+  // ==================== NAVIGATION ====================
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.getElementById("pauseBtn").style.display = id === "playScreen" ? "inline-block" : "none";
+  }
+
+  function openModal(title, html, buttons = []) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").innerHTML = html;
+    const btnWrap = document.getElementById("modalButtons");
+    btnWrap.innerHTML = "";
+    buttons.forEach(b => {
+      const el = document.createElement("button");
+      el.className = b.className || "btn btn-primary";
+      el.textContent = b.label;
+      el.onclick = () => {
+        sfxClick();
+        closeModal();
+        if (b.onClick) b.onClick();
+      };
+      btnWrap.appendChild(el);
+    });
+    document.getElementById("modalBackdrop").classList.add("active");
+  }
+
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.remove("active");
+  }
+
+  // ==================== HUB MAP RENDERING ====================
+  function renderHubMap() {
+    const markersG = document.getElementById("hubMarkers");
+    markersG.innerHTML = "";
+    const cardsWrap = document.getElementById("levelCards");
+    cardsWrap.innerHTML = "";
+
+    levels.forEach((lvl, idx) => {
+      const unlocked = idx < state.unlockedCount;
+      const islandEl = document.getElementById(`hub-${lvl.id}`);
+      if (islandEl) {
+        islandEl.classList.toggle("locked", !unlocked);
+        islandEl.onclick = () => { if (unlocked) { sfxClick(); startLevel(idx); } };
+      }
+
+      // SVG Marker
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", `marker-group ${unlocked ? "" : "locked"}`);
+      g.setAttribute("transform", `translate(${lvl.marker.x}, ${lvl.marker.y})`);
+      g.onclick = () => { if (unlocked) { sfxClick(); startLevel(idx); } };
+
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("r", "18");
+      c.setAttribute("fill", unlocked ? "#f5b700" : "#78909c");
+      c.setAttribute("stroke", "#fff");
+      c.setAttribute("stroke-width", "3");
+      g.appendChild(c);
+
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("dy", "6");
+      t.setAttribute("font-size", "16");
+      t.setAttribute("font-weight", "bold");
+      t.setAttribute("fill", "#1b262c");
+      t.textContent = unlocked ? `${idx + 1}` : "🔒";
+      g.appendChild(t);
+
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("dy", "34");
+      label.setAttribute("font-size", "14");
+      label.setAttribute("font-weight", "bold");
+      label.setAttribute("fill", "#fff");
+      label.textContent = lvl.shortName;
+      g.appendChild(label);
+      markersG.appendChild(g);
+
+      // Level Card
+      const card = document.createElement("div");
+      card.className = `level-card ${unlocked ? "" : "locked"}`;
+      const st = state.stars[idx] || 0;
+      card.innerHTML = `
+        <h4>${unlocked ? "" : "🔒 "}${lvl.shortName}</h4>
+        <div class="stars">${"★".repeat(st)}${"☆".repeat(3 - st)}</div>
+        <div style="font-size:0.8rem; color:#555; margin-top:4px;">${unlocked ? "點擊進入關卡" : "完成前關解鎖"}</div>
+      `;
+      if (unlocked) card.onclick = () => { sfxClick(); startLevel(idx); };
+      cardsWrap.appendChild(card);
+    });
+  }
+
+  // ==================== LEVEL GAMEPLAY ====================
+  let currentLvlIdx = 0;
+  let currentStep = 0;
+  let correctCount = 0;
+  let stepLocked = false;
+  let timerInterval = null;
+  let matchState = { selectedLeft: null, matchedCount: 0 };
+
+  function startLevel(idx) {
+    currentLvlIdx = idx;
+    currentStep = 0;
+    correctCount = 0;
+    showScreen("playScreen");
+    renderChallenge();
+  }
+
+  function clearTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById("timerDisplay").textContent = "⏱️ 不限時";
+    document.getElementById("timerBar").style.width = "100%";
+  }
+
+  function renderChallenge() {
+    clearTimer();
+    stepLocked = false;
+    const lvl = levels[currentLvlIdx];
+    const ch = lvl.challenges[currentStep];
+
+    document.getElementById("modeBadge").textContent = ch.mode;
+    document.getElementById("levelTitleText").textContent = lvl.name;
+    document.getElementById("stepCounter").textContent = `任務 ${currentStep + 1} / ${lvl.challenges.length}`;
+    document.getElementById("challengePrompt").textContent = ch.prompt;
+
+    const fb = document.getElementById("feedbackBox");
+    fb.className = "feedback";
+    fb.textContent = "";
+    document.getElementById("nextChallengeBtn").style.display = "none";
+
+    const content = document.getElementById("challengeContent");
+    content.innerHTML = "";
+
+    if (ch.type === "find") {
+      renderFindLocation(lvl, ch, content);
+    } else if (ch.type === "match") {
+      renderMatchPuzzle(ch, content);
+    } else if (ch.type === "mcq" || ch.type === "boss") {
+      renderMCQ(ch, content);
+    }
+  }
+
+  function renderFindLocation(lvl, ch, container) {
+    const box = document.createElement("div");
+    box.className = "pin-map-box";
+    const pinsHtml = lvl.mapSVG.pins.map(p => `
+      <g class="pin-target" data-pin="${p.id}" transform="translate(${p.x}, ${p.y})">
+        <circle r="16" fill="#f5b700" stroke="#fff" stroke-width="3"/>
+        <text text-anchor="middle" dy="5" font-size="14" font-weight="bold" fill="#1b262c">?</text>
+        <text text-anchor="middle" dy="34" font-size="14" font-weight="bold" fill="#fff">${p.label}</text>
+      </g>
+    `).join("");
+
+    box.innerHTML = `
+      <svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+        <path d="${lvl.mapSVG.shape}" fill="#2e7d32" stroke="#f4e4c1" stroke-width="4"/>
+        ${pinsHtml}
+      </svg>
+    `;
+    container.appendChild(box);
+
+    box.querySelectorAll(".pin-target").forEach(el => {
+      el.onclick = () => {
+        if (stepLocked) return;
+        const pid = el.getAttribute("data-pin");
+        const isOk = pid === ch.answer;
+        stepLocked = true;
+        finishStep(isOk, isOk ? `✅ 答對了！+100 XP\n${ch.fact}` : `❌ 點錯位置囉！\n${ch.fact}`);
+      };
+    });
+  }
+
+  function renderMatchPuzzle(ch, container) {
+    matchState = { selectedLeft: null, matchedCount: 0 };
+    const grid = document.createElement("div");
+    grid.className = "match-grid";
+    const leftCol = document.createElement("div");
+    leftCol.className = "match-col";
+    const rightCol = document.createElement("div");
+    rightCol.className = "match-col";
+
+    const shuffledRight = [...ch.pairs].sort(() => Math.random() - 0.5);
+
+    ch.pairs.forEach((p, idx) => {
+      const lBtn = document.createElement("div");
+      lBtn.className = "match-item";
+      lBtn.textContent = p.left;
+      lBtn.dataset.idx = idx;
+      lBtn.onclick = () => {
+        if (lBtn.classList.contains("matched") || stepLocked) return;
+        sfxClick();
+        leftCol.querySelectorAll(".match-item").forEach(i => i.classList.remove("selected"));
+        lBtn.classList.add("selected");
+        matchState.selectedLeft = lBtn;
+      };
+      leftCol.appendChild(lBtn);
+    });
+
+    shuffledRight.forEach(p => {
+      const rBtn = document.createElement("div");
+      rBtn.className = "match-item";
+      rBtn.textContent = p.right;
+      rBtn.dataset.leftName = p.left;
+      rBtn.onclick = () => {
+        if (rBtn.classList.contains("matched") || !matchState.selectedLeft || stepLocked) return;
+        const selectedText = matchState.selectedLeft.textContent;
+        if (selectedText === rBtn.dataset.leftName) {
+          sfxCorrect();
+          matchState.selectedLeft.classList.remove("selected");
+          matchState.selectedLeft.classList.add("matched");
+          rBtn.classList.add("matched");
+          matchState.selectedLeft = null;
+          matchState.matchedCount++;
+          if (matchState.matchedCount === ch.pairs.length) {
+            stepLocked = true;
+            finishStep(true, "🎉 全部配對正確！+100 XP");
+          }
+        } else {
+          sfxWrong();
+          rBtn.style.background = "#ffcdd2";
+          setTimeout(() => { if (!rBtn.classList.contains("matched")) rBtn.style.background = ""; }, 350);
+        }
+      };
+      rightCol.appendChild(rBtn);
+    });
+
+    grid.appendChild(leftCol);
+    grid.appendChild(rightCol);
+    container.appendChild(grid);
+  }
+
+  function renderMCQ(ch, container) {
+    const grid = document.createElement("div");
+    grid.className = "options-grid";
+
+    ch.options.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = opt;
+      btn.onclick = () => {
+        if (stepLocked) return;
+        stepLocked = true;
+        clearTimer();
+        const isOk = i === ch.answer;
+        grid.querySelectorAll(".opt-btn").forEach((b, bi) => {
+          b.disabled = true;
+          if (bi === ch.answer) b.classList.add("correct");
+          else if (bi === i && !isOk) b.classList.add("wrong");
+        });
+        finishStep(isOk, isOk ? `✅ 太棒了！+100 XP\n${ch.fact}` : `❌ 答錯囉！正確答案已標示。\n${ch.fact}`);
+      };
+      grid.appendChild(btn);
+    });
+
+    container.appendChild(grid);
+
+    if (ch.time) {
+      let left = ch.time;
+      const bar = document.getElementById("timerBar");
+      document.getElementById("timerDisplay").textContent = `⏱️ ${left}s`;
+      timerInterval = setInterval(() => {
+        left -= 0.2;
+        if (left <= 0) {
+          left = 0;
+          clearTimer();
+          if (!stepLocked) {
+            stepLocked = true;
+            finishStep(false, `⏰ 時間到囉！\n${ch.fact}`);
+          }
+        }
+        document.getElementById("timerDisplay").textContent = `⏱️ ${Math.ceil(left)}s`;
+        bar.style.width = `${(left / ch.time) * 100}%`;
+      }, 200);
+    }
+  }
+
+  function finishStep(isOk, message) {
+    const fb = document.getElementById("feedbackBox");
+    fb.textContent = message;
+    fb.className = `feedback show ${isOk ? "ok" : "err"}`;
+    if (isOk) {
+      correctCount++;
+      state.xp += 100;
+      sfxCorrect();
+      saveProgress();
+    } else {
+      sfxWrong();
+    }
+    document.getElementById("nextChallengeBtn").style.display = "inline-flex";
+  }
+
+  function completeLevel() {
+    clearTimer();
+    const lvl = levels[currentLvlIdx];
+    const pct = Math.round((correctCount / lvl.challenges.length) * 100);
+    let earnedStars = 0;
+    if (pct >= 90) earnedStars = 3;
+    else if (pct >= 75) earnedStars = 2;
+    else if (pct >= 60) earnedStars = 1;
+
+    let bonus = 300;
+    let perfectBonus = pct === 100 ? 200 : 0;
+    state.xp += bonus + perfectBonus;
+    state.stars[currentLvlIdx] = Math.max(state.stars[currentLvlIdx] || 0, earnedStars);
+
+    if (earnedStars >= 1 && state.unlockedCount < currentLvlIdx + 2 && currentLvlIdx < levels.length - 1) {
+      state.unlockedCount = currentLvlIdx + 2;
+    }
+    saveProgress();
+    sfxWin();
+
+    openModal(
+      `🏆 ${lvl.shortName} 探索完成！`,
+      `<div class="treasure-box">🎁</div>
+       <p>正確率：<strong>${pct}%</strong>（${correctCount}/${lvl.challenges.length}）</p>
+       <div class="big-stars">${"★".repeat(earnedStars)}${"☆".repeat(3 - earnedStars)}</div>
+       <p>獲得寶藏：<strong>${lvl.treasure}</strong><br/>過關獎勵：+300 XP ${perfectBonus ? "+ 完美通關 200 XP" : ""}</p>`,
+      [
+        {
+          label: currentLvlIdx === levels.length - 1 && earnedStars >= 1 ? "🎊 查看最終成就" : "🗺️ 返回群島地圖",
+          onClick: () => {
+            if (currentLvlIdx === levels.length - 1 && earnedStars >= 1) {
+              const totalStars = state.stars.reduce((a, b) => a + b, 0);
+              document.getElementById("finalSummaryText").innerHTML =
+                `探險家 <strong>${state.playerName}</strong>，你已征服印尼五大群島！<br/>總累積經驗值：<strong>${state.xp} XP</strong><br/>總獲得星星：<strong>${totalStars} / 15 ⭐</strong>`;
+              showScreen("finalScreen");
+            } else {
+              renderHubMap();
+              showScreen("mapScreen");
+            }
+          }
+        }
+      ]
+    );
+  }
+
+  // ==================== BUTTON EVENTS ====================
+  document.getElementById("startAdventureBtn").onclick = () => {
+    initAudio();
+    startBGM();
+    sfxClick();
+    const nameVal = document.getElementById("playerNameInput").value.trim();
+    if (nameVal) state.playerName = nameVal;
+    saveProgress();
+    renderHubMap();
+    showScreen("mapScreen");
+  };
+
+  document.getElementById("howToPlayBtn").onclick = () => {
+    sfxClick();
+    openModal(
+      "📖 遊戲說明",
+      `<p style="text-align:left;">
+        1. 從<strong>印尼五大島嶼地圖</strong>出發，依序解鎖：蘇門答臘 → 爪哇 → 加里曼丹 → 蘇拉威西 → 巴布亞。<br/>
+        2. 每一關包含 4 種玩法：<strong>尋找地點、地理配對、限時知識挑戰、尋寶最終關</strong>。<br/>
+        3. 答對得 +100 XP，完成關卡 +300 XP，全對再加 +200 XP！<br/>
+        4. 正確率達 60% / 75% / 90% 分別可獲得 1 / 2 / 3 顆星星。
+      </p>`,
+      [{ label: "知道了！", className: "btn btn-primary" }]
+    );
+  };
+
+  document.getElementById("aboutBtn").onclick = () => {
+    sfxClick();
+    openModal(
+      "ℹ️ 關於遊戲",
+      `<p>《印尼探索者：群島冒險》是一款結合印尼真實地理特色 (Tèsè) 的互動教育冒險遊戲。內建五聲音階背景音樂與音效，無須額外音檔，並支援 localStorage 自動存檔。</p>`,
+      [{ label: "關閉", className: "btn btn-outline" }]
+    );
+  };
+
+  document.getElementById("backToMenuBtn").onclick = () => { sfxClick(); showScreen("menuScreen"); };
+  document.getElementById("finalMapBtn").onclick = () => { sfxClick(); renderHubMap(); showScreen("mapScreen"); };
+  document.getElementById("quitLevelBtn").onclick = () => { sfxClick(); clearTimer(); renderHubMap(); showScreen("mapScreen"); };
+
+  document.getElementById("nextChallengeBtn").onclick = () => {
+    sfxClick();
+    currentStep++;
+    if (currentStep < levels[currentLvlIdx].challenges.length) {
+      renderChallenge();
+    } else {
+      completeLevel();
+    }
+  };
+
+  document.getElementById("hintBtn").onclick = () => {
+    sfxClick();
+    const ch = levels[currentLvlIdx].challenges[currentStep];
+    openModal("💡 探險家提示", `<p>${ch.hint}</p>`, [{ label: "繼續挑戰", className: "btn btn-primary" }]);
+  };
+
+  document.getElementById("pauseBtn").onclick = () => {
+    sfxClick();
+    openModal("⏸ 遊戲暫停", `<p>需要休息一下嗎？你可以繼續冒險或返回群島地圖。</p>`, [
+      { label: "繼續遊戲", className: "btn btn-primary" },
+      { label: "返回地圖", className: "btn btn-outline", onClick: () => { clearTimer(); renderHubMap(); showScreen("mapScreen"); } }
+    ]);
+  };
+
+  document.getElementById("musicToggle").onclick = () => {
+    initAudio();
+    musicOn = !musicOn;
+    document.getElementById("musicToggle").textContent = musicOn ? "🔊 音樂開" : "🔇 音樂關";
+  };
+
+  document.getElementById("sfxToggle").onclick = () => {
+    initAudio();
+    sfxOn = !sfxOn;
+    document.getElementById("sfxToggle").textContent = sfxOn ? "🔔 音效開" : "🔕 音效關";
+  };
+
+  document.getElementById("resetProgressBtn").onclick = () => {
+    localStorage.removeItem(SAVE_KEY);
+    state = { playerName: "冒險者", xp: 0, unlockedCount: 1, stars: [0, 0, 0, 0, 0] };
+    updateHUD();
+    renderHubMap();
+    showScreen("mapScreen");
+  };
+
+  loadProgress();
+</script>
+</body>
+</html>
